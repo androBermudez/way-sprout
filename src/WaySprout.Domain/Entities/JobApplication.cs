@@ -86,4 +86,14 @@ public class JobApplication
     Url = url;
   }
 
+  public void AddNote(string note)
+  {
+    if (string.IsNullOrWhiteSpace(note))
+    {
+      throw new DomainException("Note cannot be empty.");
+    }
+
+    Notes = [.. Notes, note];
+  }
+
 }
