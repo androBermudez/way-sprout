@@ -1,5 +1,7 @@
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
 using WaySprout.Application.Enums;
 using WaySprout.Application.Ports;
 using WaySprout.Application.Services;
@@ -7,9 +9,14 @@ using WaySprout.Application.UseCases.CreateJobApplication;
 using WaySprout.Application.UseCases.GetJobApplicationById;
 using WaySprout.Application.UseCases.GetJobApplications;
 using WaySprout.Application.UseCases.UpdateJobApplication;
+using WaySprout.Domain.Entities;
 using WaySprout.Domain.Enums;
 using WaySprout.Domain.Exceptions;
+using WaySprout.Infrastructure.Persistence;
 using WaySprout.Infrastructure.Repositories;
+
+
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -28,6 +35,8 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<DateRangePresetResolver>();
+builder.Services.AddDbContext<WaySproutDbContext>(options =>
+  options.UseSqlite(builder.Configuration.GetConnectionString("WaySprout")));
 builder.Services.AddSingleton<IJobApplicationRepository, InMemoryJobApplicationRepository>();
 builder.Services.AddScoped<GetJobApplicationsHandler>();
 builder.Services.AddScoped<GetJobApplicationByIdHandler>();
