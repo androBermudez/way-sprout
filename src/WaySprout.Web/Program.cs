@@ -45,6 +45,12 @@ builder.Services.AddScoped<UpdateJobApplicationHandler>();
 
 var app = builder.Build();
 
+using (var scope = app.Services.CreateScope())
+{
+  var context = scope.ServiceProvider.GetRequiredService<WaySproutDbContext>();
+  context.Database.Migrate();
+}
+
 app.UseCors("Frontend");
 
 var apiGroup = app.MapGroup("/api/v1");
