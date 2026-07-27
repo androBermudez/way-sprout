@@ -7,7 +7,7 @@ using WaySprout.Infrastructure.Persistence;
 
 #nullable disable
 
-namespace WaySprout.Infrastructure.Migrations
+namespace WaySprout.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(WaySproutDbContext))]
     partial class WaySproutDbContextModelSnapshot : ModelSnapshot

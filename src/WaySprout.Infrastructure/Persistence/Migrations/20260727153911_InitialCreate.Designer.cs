@@ -8,10 +8,10 @@ using WaySprout.Infrastructure.Persistence;
 
 #nullable disable
 
-namespace WaySprout.Infrastructure.Migrations
+namespace WaySprout.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(WaySproutDbContext))]
-    [Migration("20260717193938_InitialCreate")]
+    [Migration("20260727153911_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
