@@ -37,7 +37,7 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<DateRangePresetResolver>();
 builder.Services.AddDbContext<WaySproutDbContext>(options =>
   options.UseSqlite(builder.Configuration.GetConnectionString("WaySprout")));
-builder.Services.AddSingleton<IJobApplicationRepository, InMemoryJobApplicationRepository>();
+builder.Services.AddScoped<IJobApplicationRepository, SqliteJobApplicationRepository>();
 builder.Services.AddScoped<GetJobApplicationsHandler>();
 builder.Services.AddScoped<GetJobApplicationByIdHandler>();
 builder.Services.AddScoped<CreateJobApplicationHandler>();
@@ -49,6 +49,7 @@ using (var scope = app.Services.CreateScope())
 {
   var context = scope.ServiceProvider.GetRequiredService<WaySproutDbContext>();
   context.Database.Migrate();
+  await SeedIfEmptyAsync(context);
 }
 
 app.UseCors("Frontend");
@@ -172,4 +173,51 @@ static bool TryParseEnum<TEnum>(string? value, out TEnum? result) where TEnum : 
 
   result = null;
   return false;
+}
+
+static async Task SeedIfEmptyAsync(WaySproutDbContext context)
+{
+  if (await context.JobApplications.AnyAsync())
+  {
+    return;
+  }
+
+  var seedUserId = Guid.Parse("11111111-1111-1111-1111-111111111111");
+
+  context.JobApplications.AddRange(
+    JobApplication.Create(
+      Guid.Parse("aaaaaaaa-0000-0000-0000-000000000001"),
+      seedUserId,
+      "Nébula Soft",
+      "Backend Engineer",
+      """
+      We're looking for someone to join the platform team, focused on designing
+      internal APIs and evolving our billing core. You'll work with hexagonal
+      architecture, message queues, and relational databases.
+      """,
+      new DateOnly(2026, 5, 12)),
+    JobApplication.Create(
+      Guid.Parse("aaaaaaaa-0000-0000-0000-000000000002"),
+      seedUserId,
+      "Cronos Digital",
+      "Frontend Engineer",
+      """
+      Product team looking to strengthen the frontend of our analytics suite.
+      Main stack is React and TypeScript, with a focus on accessibility and
+      reusable components.
+      """,
+      new DateOnly(2026, 6, 2)),
+    JobApplication.Create(
+      Guid.Parse("aaaaaaaa-0000-0000-0000-000000000003"),
+      seedUserId,
+      "Vertice Labs",
+      "Data Analyst",
+      """
+      Role focused on building dashboards and reporting models for the
+      commercial team. Experience with advanced SQL and data visualization
+      tools is valued.
+      """,
+      new DateOnly(2026, 6, 20)));
+
+  await context.SaveChangesAsync();
 }
