@@ -6,7 +6,7 @@ A job application tracker. Log every application you submit, track its progress 
 
 - **Backend:** ASP.NET Core 10, C#, hexagonal architecture
 - **Frontend:** React 19, TypeScript, Vite, React Router, TanStack Query, Tailwind CSS, shadcn/ui
-- **Database:** In-memory (PostgreSQL planned)
+- **Database:** SQLite, via Entity Framework Core (Code-First, migrations applied automatically on startup)
 
 ## Getting Started
 
@@ -60,6 +60,23 @@ tests/
   WaySprout.Infrastructure.Tests/
 ```
 
+## Persistence
+
+Data is stored in a local SQLite file (`src/WaySprout.Web/waysprout.db`, git-ignored), managed via Entity Framework Core. The schema is defined in code (`WaySprout.Infrastructure/Persistence/`) and evolved through migrations, applied automatically on every app startup (`context.Database.Migrate()` in `Program.cs`) — no manual step required for local development.
+
+### Adding a new migration
+
+After changing `JobApplication` or `JobApplicationEntityConfiguration`:
+
+```bash
+dotnet ef migrations add <DescriptiveName> \
+  --project src/WaySprout.Infrastructure \
+  --startup-project src/WaySprout.Web \
+  --output-dir Persistence/Migrations
+```
+
+This requires the `dotnet-ef` local tool (installed via the manifest at `.config/dotnet-tools.json`); run `dotnet tool restore` once after cloning the repo if it isn't already available.
+
 ## API
 
 Base URL: `http://localhost:5022/api/v1`
@@ -77,7 +94,7 @@ Base URL: `http://localhost:5022/api/v1`
 | `q`             | any text                                                                                 | Matches against Company or Position (case-insensitive)  |
 | `status`        | `Applied`, `Interviewing`, `Offer`, `Rejected`, `Withdrawn` (repeat the param for multiple) | Filters by status; omit for all statuses               |
 | `applied-range` | `Today`, `Last2Days`, `ThisWeek`, `Last7Days`, `ThisMonth`, `Last30Days`, `Last90Days`   | Filters by applied date, resolved server-side relative to "now" |
-| `sort-by`       | `Company`, `Position`, `DateApplied`                                                     | Sort criterion; omit for unsorted (seed order)          |
+| `sort-by`       | `Company`, `Position`, `DateApplied`                                                     | Sort criterion; omit to default to ascending `DateApplied` |
 | `direction`     | `Asc`, `Desc`                                                                            | Sort direction; defaults to `Asc` if `sort-by` is set    |
 
 All enum-like values are case-insensitive. An unrecognized value for any param returns `400 Bad Request` as an RFC 7807 `application/problem+json` body, e.g. `{"errors":{"status":["Invalid status value: 'Bogus'."]}}`.

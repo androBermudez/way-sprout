@@ -8,6 +8,9 @@
     "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {}
   },
   "remoteUser": "vscode",
+  "containerEnv": {
+    "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0"
+  },
   "mounts": [
     "source=claude-code-config-${devcontainerId},target=/home/vscode/.claude,type=volume"
   ],
@@ -38,5 +41,5 @@
     "5022": { "label": "ASP.NET API" },
     "5173": { "label": "Vite Dev Server" }
   },
-  "postCreateCommand": "corepack enable && dotnet restore && ([ -d frontend ] && cd frontend && pnpm install || true)"
+  "postCreateCommand": "corepack enable && dotnet restore && dotnet tool restore && ([ -d frontend ] && cd frontend && pnpm install || true)"
 }

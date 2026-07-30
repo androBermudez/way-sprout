@@ -148,6 +148,54 @@ public class JobApplicationTests
     Assert.Equal(originalCompany, application.Company);
   }
 
+  [Fact]
+  public void AddNote_SingleNote_AddsToNotes()
+  {
+    var application = Valid();
+
+    application.AddNote("Recruiter called to schedule a screen.");
+
+    Assert.Equal(["Recruiter called to schedule a screen."], application.Notes);
+  }
+
+  [Fact]
+  public void AddNote_MultipleNotes_PreservesInsertionOrder()
+  {
+    var application = Valid();
+
+    application.AddNote("First note.");
+    application.AddNote("Second note.");
+    application.AddNote("Third note.");
+
+    Assert.Equal(["First note.", "Second note.", "Third note."], application.Notes);
+  }
+
+  [Theory]
+  [InlineData(null)]
+  [InlineData("")]
+  [InlineData("   ")]
+  public void AddNote_EmptyNote_Throws(string? note)
+  {
+    var application = Valid();
+
+    Assert.Throws<DomainException>(() => application.AddNote(note!));
+  }
+
+  [Fact]
+  public void AddNote_DoesNotChangeOtherFields()
+  {
+    var application = Valid();
+    var originalStatus = application.Status;
+    var originalCompany = application.Company;
+    var originalUpdatedAt = application.UpdatedAtUtc;
+
+    application.AddNote("Some note.");
+
+    Assert.Equal(originalStatus, application.Status);
+    Assert.Equal(originalCompany, application.Company);
+    Assert.Equal(originalUpdatedAt, application.UpdatedAtUtc);
+  }
+
   private static JobApplication Valid() =>
     JobApplication.Create(
       Guid.NewGuid(),

@@ -41,3 +41,9 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+
+# SQLite
+*.db
+*.db-journal
+*.db-shm
+*.db-wal

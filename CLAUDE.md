@@ -49,7 +49,7 @@ Infrastructure → Application
 | --------------------------- | -------------------------------------------------------- |
 | `WaySprout.Domain`         | Entities, value objects, domain rules, `DomainException` |
 | `WaySprout.Application`    | Use cases, port interfaces (repositories), DTOs          |
-| `WaySprout.Infrastructure` | Repository implementations (in-memory → PostgreSQL)      |
+| `WaySprout.Infrastructure` | Repository implementations (EF Core + SQLite today)      |
 | `WaySprout.Web`            | ASP.NET host, minimal API endpoints, DI wiring           |
 | `frontend/`                | React 19, Vite, TanStack Query, Tailwind v4, shadcn/ui   |
 
@@ -90,6 +90,16 @@ public static JobApplication Create(Guid userId, string company, ...) { ... }
 
 **DI lifetimes:** stateless services with no per-request mutable state (`TimeProvider`, `DateRangePresetResolver`) → `Singleton`. Handlers, repositories, and anything that will eventually hold a `DbContext`/unit-of-work → `Scoped`. This matters beyond style: a future EF-backed repository registered as `Singleton` is a real concurrency bug, not a nitpick — get the lifetime right from the start so swapping the in-memory repository for a real one doesn't require an audit.
 
+## Persistence Conventions
+
+**`Application`/`Domain` never reference EF Core types.** `IJobApplicationRepository` (in `Application/Ports/`) is the only contract they know. `WaySproutDbContext`, `DbSet<T>`, and any `Microsoft.EntityFrameworkCore` type stay confined to `WaySprout.Infrastructure` and the `Program.cs` composition root. This is what lets the storage technology change (a different relational database, or a non-relational one) without touching `Application`, `Domain`, or `Web` endpoints — only a new adapter class plus one DI registration line.
+
+**Entity mapping** goes in `Infrastructure/Persistence/`, one `IEntityTypeConfiguration<T>` per entity, using Fluent API — never `[Column]`/`[Table]` attributes on the `Domain` entity itself, to keep `Domain` persistence-ignorant.
+
+**Migrations** are generated via the `dotnet-ef` local tool (`.config/dotnet-tools.json`) and applied automatically on startup (`context.Database.Migrate()` in `Program.cs`), not as a separate manual step. Migration files under `Infrastructure/Persistence/Migrations/` are generated code — commit them, never edit an already-shared one by hand; add a new migration instead.
+
+**`WaySprout.Infrastructure.Tests`** repository tests run against a real SQLite database in memory (`Data Source=:memory:`, via `SqliteInMemoryFixture`), not against a mocked or fake context — same rationale as the existing seed-data end-to-end convention, extended to a real (if in-memory) SQL engine.
+
 ## Web Conventions
 
 **`Program.cs` is the composition root** — the one file allowed to reference `WaySprout.Infrastructure` directly, to register concrete adapters against `Application` ports. Endpoints themselves only depend on `Application` types (handlers, queries, DTOs), never on `Infrastructure`.
@@ -115,7 +125,7 @@ public void IsFinal_FinalStatuses_ReturnsTrue(ApplicationStatus status) { ... }
 
 - **`WaySprout.Domain.Tests`:** each test class defines a private `static Valid()` helper returning a valid default instance, to keep setup concise. Asserts `DomainException` (not `ArgumentException`) on domain rule violations.
 - **`WaySprout.Application.Tests`:** handler tests use a hand-rolled fake repository (e.g. `FakeJobApplicationRepository`) with a spy property (e.g. `LastFilter`) to assert on what the handler passed downstream, plus a minimal `TimeProvider` subclass for a fixed "now". No mocking library.
-- **`WaySprout.Infrastructure.Tests`:** repository tests run against the real seed data and assert on filter/sort behavior end-to-end.
+- **`WaySprout.Infrastructure.Tests`:** repository tests run against a real SQLite database in memory (see `## Persistence Conventions`), seeding explicitly per test rather than depending on fixed seed data.
 - **Frontend:** no test tooling set up yet (no Vitest/RTL in `frontend/package.json`). Add it once component logic gets non-trivial enough to justify it — an open decision, not an oversight.
 
 ## Code Style
