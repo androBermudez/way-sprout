@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { ArrowLeft } from "lucide-react"
+import { ArrowLeft, PenLine } from "lucide-react"
 import { useState } from "react"
 import { Link, useParams } from "react-router-dom"
 
@@ -74,9 +74,22 @@ export function ApplicationDetailsPage() {
                 <CardTitle>{data.position}</CardTitle>
                 <CardDescription>{data.company}</CardDescription>
               </div>
-              <Button variant="outline" size="sm" onClick={() => setIsEditing(true)}>
-                Edit
-              </Button>
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      aria-label="Edit application"
+                      onClick={() => setIsEditing(true)}
+                      className="cursor-pointer"
+                    >
+                      <PenLine />
+                    </Button>
+                  }
+                />
+                <TooltipContent side="left">Edit application</TooltipContent>
+              </Tooltip>
             </div>
           </CardHeader>
           <CardContent className="space-y-4">

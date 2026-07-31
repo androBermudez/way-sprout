@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query"
-import { ArrowDown, ArrowUp, ChevronsUpDown } from "lucide-react"
+import { ArrowDown, ArrowUp, ChevronsUpDown, Plus } from "lucide-react"
 import { useMemo, useState } from "react"
 import { useNavigate } from "react-router-dom"
 
@@ -32,6 +32,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { useDebouncedValue } from "@/lib/useDebouncedValue"
 
 const DATE_RANGE_LABELS: Record<DateRangePresetValue, string> = {
@@ -162,9 +163,21 @@ export function ApplicationsPage() {
           </SelectContent>
         </Select>
 
-        <Button size="sm" onClick={() => navigate("/applications/new")}>
-          New application
-        </Button>
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="New application"
+                onClick={() => navigate("/applications/new")}
+              >
+                <Plus />
+              </Button>
+            }
+          />
+          <TooltipContent side="bottom">New application</TooltipContent>
+        </Tooltip>
       </div>
 
       {isLoading && <p>Loading...</p>}
