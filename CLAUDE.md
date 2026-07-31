@@ -46,7 +46,7 @@ Infrastructure → Application
 ```
 
 | Project                    | Role                                                     |
-| --------------------------- | -------------------------------------------------------- |
+| -------------------------- | -------------------------------------------------------- |
 | `WaySprout.Domain`         | Entities, value objects, domain rules, `DomainException` |
 | `WaySprout.Application`    | Use cases, port interfaces (repositories), DTOs          |
 | `WaySprout.Infrastructure` | Repository implementations (EF Core + SQLite today)      |
@@ -73,12 +73,12 @@ public static JobApplication Create(Guid userId, string company, ...) { ... }
 
 **Use cases** live under `UseCases/<Feature>/`, one folder per use case:
 
-| File               | Purpose                                                                                                          |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `<Feature>Query.cs`  | Use case input, with unresolved concerns (e.g. a date-range preset). List use cases only.                        |
-| `<Feature>Filter.cs` | Resolved version of the query — concrete values only (e.g. `DateOnly` bounds instead of a preset). What the repository actually receives. List use cases only. |
-| `<Feature>Handler.cs` | Orchestrates: resolves the query into a filter, calls the repository, maps the result to a DTO.                 |
-| `*Dto.cs`            | One per shape returned. Named after what it represents, not the use case that produces it — a DTO is a data shape, not an action (`JobApplicationDto`, `JobApplicationDetailsDto`, not `GetJobApplicationByIdDto`). |
+| File                  | Purpose                                                                                                                                                                                                             |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `<Feature>Query.cs`   | Use case input, with unresolved concerns (e.g. a date-range preset). List use cases only.                                                                                                                           |
+| `<Feature>Filter.cs`  | Resolved version of the query — concrete values only (e.g. `DateOnly` bounds instead of a preset). What the repository actually receives. List use cases only.                                                      |
+| `<Feature>Handler.cs` | Orchestrates: resolves the query into a filter, calls the repository, maps the result to a DTO.                                                                                                                     |
+| `*Dto.cs`             | One per shape returned. Named after what it represents, not the use case that produces it — a DTO is a data shape, not an action (`JobApplicationDto`, `JobApplicationDetailsDto`, not `GetJobApplicationByIdDto`). |
 
 `GetJobApplications` (list, with the Query/Filter split) and `GetJobApplicationById` (single lookup, no split needed) are the two reference shapes — model new use cases after whichever one matches.
 
@@ -104,7 +104,7 @@ public static JobApplication Create(Guid userId, string company, ...) { ... }
 
 **`Program.cs` is the composition root** — the one file allowed to reference `WaySprout.Infrastructure` directly, to register concrete adapters against `Application` ports. Endpoints themselves only depend on `Application` types (handlers, queries, DTOs), never on `Infrastructure`.
 
-**URL naming:** path segments and query parameter *names* use `kebab-case` (e.g. `applied-range`, `sort-by`) — the convention most REST APIs converge on for multi-word URL parts, kept independent from JSON body casing. This only affects the wire name; C# parameter/variable names stay idiomatic camelCase. When a param's kebab-case wire name differs from its C# identifier, bind it explicitly with `[FromQuery(Name = "...")]` (see `appliedRange`/`sortBy` in `Program.cs`). Query parameter *values* are unaffected by this rule — they keep whatever casing the type expects (enum values here are case-insensitive and may be `camelCase`).
+**URL naming:** path segments and query parameter _names_ use `kebab-case` (e.g. `applied-range`, `sort-by`) — the convention most REST APIs converge on for multi-word URL parts, kept independent from JSON body casing. This only affects the wire name; C# parameter/variable names stay idiomatic camelCase. When a param's kebab-case wire name differs from its C# identifier, bind it explicitly with `[FromQuery(Name = "...")]` (see `appliedRange`/`sortBy` in `Program.cs`). Query parameter _values_ are unaffected by this rule — they keep whatever casing the type expects (enum values here are case-insensitive and may be `camelCase`).
 
 **Query-string parsing:** enum-valued query params (`status`, `applied-range` → `appliedRange`, `sort-by` → `sortBy`, `direction`) go through the local `TryParseEnum<TEnum>` helper already defined in `Program.cs` — absent/empty parses to `null` successfully, an unrecognized value fails. Reuse it for new enum-valued params instead of hand-rolling `Enum.TryParse` per param.
 
@@ -165,9 +165,9 @@ public void IsFinal_FinalStatuses_ReturnsTrue(ApplicationStatus status) { ... }
 - **Import order:** third-party packages first, then a blank line, then internal `@/` imports.
 
   ```ts
-  import { useQuery } from "@tanstack/react-query"
+  import { useQuery } from "@tanstack/react-query";
 
-  import { getJobApplications } from "@/api/jobApplication"
+  import { getJobApplications } from "@/api/jobApplication";
   ```
 
   Auto-enforced on save by Prettier via the `@ianvs/prettier-plugin-sort-imports` plugin (config in `frontend/.prettierrc`) — oxlint's `import` plugin doesn't have an `import/order`-equivalent rule, so this lives in Prettier instead. Also alphabetizes named specifiers within a single import statement.
@@ -187,16 +187,19 @@ Every new feature starts on its own branch — never commit directly to `master`
 
 **Branch naming:** `<type>/kebab-case-description`, aligned with Conventional Commits types:
 
-| Prefix      | Use                                                     |
-| ----------- | ------------------------------------------------------- |
-| `feature/`  | New functionality                                       |
-| `fix/`      | Bug fixes                                               |
-| `chore/`    | Maintenance — deps, config, tooling; no behavior change |
-| `refactor/` | Code restructuring without changing behavior            |
-| `docs/`     | Documentation only (README, CLAUDE.md)                  |
-| `test/`     | Adding or fixing tests only                             |
+| Prefix      | Use                                                              |
+| ----------- | ---------------------------------------------------------------- |
+| `feature/`  | New functionality                                                |
+| `fix/`      | Bug fixes                                                        |
+| `chore/`    | Maintenance — deps, config, tooling; no behavior change          |
+| `refactor/` | Code restructuring without changing behavior                     |
+| `ui/`       | Visual-only changes — layout, icons, styling; no behavior change |
+| `docs/`     | Documentation only (README, CLAUDE.md)                           |
+| `test/`     | Adding or fixing tests only                                      |
 
 Examples: `feature/add-status-filter`, `fix/salary-expectation-negative-amount`, `chore/bump-microsoft-openapi`.
+
+**`ui/` vs `refactor/`:** Use `ui/` when only the visual presentation changes (swapping text for icons, adjusting spacing, updating styles). Use `refactor/` when the code structure changes but runtime behavior does not — `refactor/` implies internal restructuring, not a visual redesign.
 
 Before merging, verify:
 
