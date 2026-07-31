@@ -12,6 +12,7 @@ import { ApplicationForm, type ApplicationFormValues } from "@/components/Applic
 import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 
 export function ApplicationDetailsPage() {
   const { id } = useParams<{ id: string }>()
@@ -43,10 +44,20 @@ export function ApplicationDetailsPage() {
   return (
     <>
       <div className="py-6">
-        <Link to="/applications" className={buttonVariants({ variant: "outline", size: "sm" })}>
-          <ArrowLeft />
-          Back to applications
-        </Link>
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Link
+                to="/applications"
+                aria-label="Back to applications"
+                className={buttonVariants({ variant: "outline", size: "icon-sm" })}
+              >
+                <ArrowLeft />
+              </Link>
+            }
+          ></TooltipTrigger>
+          <TooltipContent side="right">Back to applications</TooltipContent>
+        </Tooltip>
       </div>
 
       {isLoading && <p>Loading...</p>}
