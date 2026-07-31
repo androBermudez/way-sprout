@@ -119,18 +119,32 @@ export function ApplicationsPage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
-        <Input
-          placeholder="Quick filter..."
-          value={searchText}
-          onChange={(event) => setSearchText(event.target.value)}
-          className="max-w-xs"
-        />
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Input
+                placeholder="Quick filter..."
+                value={searchText}
+                onChange={(event) => setSearchText(event.target.value)}
+                className="max-w-xs"
+              />
+            }
+          />
+          <TooltipContent side="bottom">Search by company or position</TooltipContent>
+        </Tooltip>
 
         <Popover>
-          <PopoverTrigger className={buttonVariants({ variant: "outline", size: "sm" })}>
-            Status
-            {selectedStatuses.length > 0 && ` (${selectedStatuses.length})`}
-          </PopoverTrigger>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <PopoverTrigger className={buttonVariants({ variant: "outline", size: "sm" })}>
+                  Status
+                  {selectedStatuses.length > 0 && ` (${selectedStatuses.length})`}
+                </PopoverTrigger>
+              }
+            />
+            <TooltipContent side="bottom">Filter by status</TooltipContent>
+          </Tooltip>
           <PopoverContent className="w-48 space-y-2 p-3">
             {APPLICATION_STATUSES.map((status) => (
               <label key={status} className="flex items-center gap-2 text-sm">
@@ -150,9 +164,16 @@ export function ApplicationsPage() {
             setAppliedRange(value === "All" ? undefined : (value as DateRangePresetValue))
           }
         >
-          <SelectTrigger size="sm">
-            <SelectValue placeholder="Applied" />
-          </SelectTrigger>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <SelectTrigger size="sm">
+                  <SelectValue placeholder="Applied" />
+                </SelectTrigger>
+              }
+            />
+            <TooltipContent side="bottom">Filter by applied date</TooltipContent>
+          </Tooltip>
           <SelectContent>
             <SelectItem value="All">All</SelectItem>
             {DATE_RANGE_PRESETS.map((preset) => (
