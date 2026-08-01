@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { ArrowLeft } from "lucide-react"
+import { ArrowLeft, PenLine } from "lucide-react"
 import { useState } from "react"
 import { Link, useParams } from "react-router-dom"
 
@@ -12,6 +12,7 @@ import { ApplicationForm, type ApplicationFormValues } from "@/components/Applic
 import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 
 export function ApplicationDetailsPage() {
   const { id } = useParams<{ id: string }>()
@@ -43,10 +44,20 @@ export function ApplicationDetailsPage() {
   return (
     <>
       <div className="py-6">
-        <Link to="/applications" className={buttonVariants({ variant: "outline", size: "sm" })}>
-          <ArrowLeft />
-          Back to applications
-        </Link>
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Link
+                to="/applications"
+                aria-label="Back to applications"
+                className={buttonVariants({ variant: "outline", size: "icon-sm" })}
+              >
+                <ArrowLeft />
+              </Link>
+            }
+          ></TooltipTrigger>
+          <TooltipContent side="right">Back to applications</TooltipContent>
+        </Tooltip>
       </div>
 
       {isLoading && <p>Loading...</p>}
@@ -63,9 +74,22 @@ export function ApplicationDetailsPage() {
                 <CardTitle>{data.position}</CardTitle>
                 <CardDescription>{data.company}</CardDescription>
               </div>
-              <Button variant="outline" size="sm" onClick={() => setIsEditing(true)}>
-                Edit
-              </Button>
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      aria-label="Edit application"
+                      onClick={() => setIsEditing(true)}
+                      className="cursor-pointer"
+                    >
+                      <PenLine />
+                    </Button>
+                  }
+                />
+                <TooltipContent side="left">Edit application</TooltipContent>
+              </Tooltip>
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
